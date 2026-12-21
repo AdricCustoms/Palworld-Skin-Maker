@@ -161,8 +161,7 @@ where the skin is still worn. It only reads your saves. Worlds on a server are n
 "Open folder" shows the finished files. For a new skin that is a "Workshop package" folder with
 the pak, the PalSchema files, the icon and Info.json, ready to upload.
 
-NOTE: files are checked by reading them back, but this version has not been tried inside
-Palworld. Look at your first skin in your own game before you share it.
+Look at a new skin in your own game before you share it.
 
 
 WHERE THINGS ARE
