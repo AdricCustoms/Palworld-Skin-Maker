@@ -1,0 +1,10 @@
+# Only the source is kept here. The programs are built by GitHub, and saved mods stay on your computer.
+/*
+!/.github/
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/build.js
+!/download/
+!/src/
+!/test/

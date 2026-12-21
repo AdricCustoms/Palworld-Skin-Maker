@@ -1,0 +1,190 @@
+PALWORLD SKIN MAKER 2.3.1
+=========================
+
+Make new looks for any Pal, without Unreal Engine. Double-click "Palworld Skin Maker.exe".
+The first screen asks what you want to make:
+
+  Create a new skin        adds an extra look that players choose at the Pal Dressing
+                           Facility. The original Pal stays as it is. Needs PalSchema.
+  Change an existing Pal   replaces a Pal's model or colors, from the game or from a mod you
+                           have installed. Every Pal of that kind gets the new look.
+
+Your saved mods are listed under "Continue a mod". Palworld's own files, and other people's
+mods, are never changed: your work is always saved as a separate mod.
+
+
+BEFORE YOU START
+----------------
+  - Windows, and Palworld installed through Steam.
+  - FModel, run once. It downloads oodle-data-shared.dll, which reads the game's files. Keep the
+    FModel folder on your Desktop or in Downloads and name it FModel.
+  - PalSchema from the Workshop, for new skins.
+  - Unzip this folder first. Do not run the program from inside the zip.
+
+
+MODELS FROM OTHER MODS
+----------------------
+"Change an existing Pal" lists the models of every mod you have installed first, grouped by mod,
+with the names and pictures their makers gave them. The game's own Pals come after. Search for a
+Pal or a mod, or use the list beside the search box to see one mod only. Mods from the Workshop,
+the ~mods folder and PalSchema are found. A mod that has no Pal model is not listed.
+
+Under "Create a new skin", a Pal says how many looks your mods have for it. Pick one of them as
+the Blueprint to start from it.
+
+A skin made from someone else's mod may share files with it, so that mod must stay installed.
+Ask its author before you publish.
+
+
+CREATE A NEW SKIN
+-----------------
+1. Pick the Pal.
+2. Fill in the form.
+     Skin name        what players see
+     Blueprint        the look to start from: the Pal's normal look, one of the game's own
+                      skins, or a skin from a mod you have installed
+     Alpha blueprint  the same for the boss version. It is filled in for you.
+     Also offer it to other breeds with the same body, such as Chillet and Chillet Ignis
+     Mod name         use the same name again to put several skins in one mod
+   Everything PalSchema needs is written from this form. "Skin details" at the top of the
+   editor opens it again.
+3. Press "Start editing" and paint. Then open the Save tab, check the icon and press
+   "Save skin".
+
+
+PAINT
+-----
+The tools are above the Pal:
+  Select   Click parts to add them, click again to take them out. The other tools then only
+           work inside the selection. "Swap" selects everything you did not select, so to
+           paint all but the head: click the head, then Swap. "Clear" turns the limit off.
+  Fill     Choose a color and settings, then click a part. It lights up as you point at it.
+  Brush    Hold the left button and draw on the Pal.
+  Erase    Takes paint off, with a brush or a whole part at a time. It only removes paint
+           added since the last save.
+"Each click takes" sets how much Select and Fill pick up: a small part, a limb (head, arm,
+tail, body...) or the whole Pal.
+
+Mouse, in every tool:
+  middle button   turn the Pal
+  right button    move the view
+  wheel           zoom
+You can also turn it by dragging with the left button from beside the Pal. The [ and ] keys
+make the brush smaller and larger.
+
+Choose how to color it:
+  Color     one color. "Keep texture detail" at 0% makes it completely flat.
+  Fade      from one color to another
+  Galaxy    clouds and stars
+  Shift     turns the Pal's own colors around the wheel
+Pick the color on the wheel, with the Hue, Saturation and Brightness sliders, or type its code.
+
+Under Surface you can tick:
+  Metal     how metallic it is
+  Shine     how smooth it is, from rough to mirror
+  Specular  how strong the reflections are on parts that are not metal
+  Glow      light of its own, in the same color or another one
+Leave one unticked to keep how the Pal already looks. To change only the surface, set the
+color to None.
+
+New settings are used by the next fill or stroke. To change something you already painted,
+click it under "Painted parts", change it, and press Done. The top one covers the ones below.
+
+"Only where the Pal is this color" limits the paint to one color, for example only the gold.
+Click that color on the Pal to choose it.
+
+Good to know:
+  - On many Pals the left and right side share one texture, so they change together.
+  - Eyes and mouth are only painted when "Also paint eyes and mouth" is ticked.
+  - Flames and other effect parts cannot take metal or glow.
+  - After saving, the paint is part of the texture. You can paint over it, but it is no longer
+    in the list and cannot be erased.
+
+
+SHAPE
+-----
+Grab, inflate, shrink or smooth the model with a brush, or hide parts while you work. To
+resize a part, pick it with the Select tool and move the Size slider. While something is
+selected, the brushes only change that part.
+Ctrl+Z and Ctrl+Y undo and redo both shape and paint.
+"Reset model" puts the model back to how you opened it or last saved it. Undo brings painted
+and reshaped work back, but not files you imported.
+
+
+BLENDER AND TEXTURES (the Files tab)
+------------------------------------
+"Export glTF" writes one .glb file with the model, its skeleton, every material slot and all
+textures, including paint you have not saved yet. In Blender, use File > Import > glTF 2.0,
+edit it, then File > Export > glTF 2.0 (.glb), and press "Import model" here.
+  - Keep the Pal's material names. They decide which slot each part goes back to.
+  - You can move, add and delete geometry. If the program says that the model has facial
+    expressions, only move points on the Pal itself. You can still add new parts.
+  - Textures you changed are imported too.
+
+Adding something new, such as a hat or a sword:
+  - Give it its own material in Blender. It gets its own material slot and textures here.
+  - You can import a file with the Pal and the new part, or a file with only the new part.
+  - It follows the bones it has weights for. Without weights it follows the nearest body part;
+    choose another one under "Added parts" in the Files tab.
+  - It can be painted and resized on its own, like a limb.
+
+"Export OBJ" is still there for programs that cannot read glTF. It has no textures and no
+skeleton, and cannot bring in new parts. Each texture can also be saved as a PNG and replaced.
+
+
+PALDECK
+-------
+When you change an existing Pal, the Paldeck tab shows its number, stats, skills and drops.
+For a new skin it makes an entry of its own. The number is filled in: the next free letter after
+the original Pal, so #013 becomes #013B, or #013C when 13B is taken. The game's own Pals and
+the mods you have installed are counted. You can change the number, letter, name, text,
+elements, stats and work levels.
+
+An entry of its own is a new kind of Pal, not only a look:
+  - Pick the second parent it hatches from, or players have no way to get it.
+  - Everyone who plays together needs the mod.
+  - Release these Pals before you uninstall the mod.
+Untick "Give it its own Paldeck entry" for a skin that is only a look.
+
+
+PLAY AND SHARE
+--------------
+Close Palworld and press "Install into Palworld". "Uninstall" takes the mod out again and only
+removes what this program installed. Do not install a skin here if you also subscribe to the
+same skin in the Workshop.
+
+Before you uninstall a skin, set the Pals that wear it back to their normal look at the Pal
+Dressing Facility, then save and quit. Palworld remembers the skin in your save, and a Pal that
+wears a removed skin has no icon. "Uninstall" checks the worlds on this computer and tells you
+where the skin is still worn. It only reads your saves. Worlds on a server are not checked.
+
+"Open folder" shows the finished files. For a new skin that is a "Workshop package" folder with
+the pak, the PalSchema files, the icon and Info.json, ready to upload.
+
+NOTE: files are checked by reading them back, but this version has not been tried inside
+Palworld. Look at your first skin in your own game before you share it.
+
+
+WHERE THINGS ARE
+----------------
+  Palworld Skin Maker.exe   the program. You can make a shortcut to it, but keep it here.
+  SkinMakerEngine.exe       the engine it runs. Both files must stay in this folder.
+  studio\                   your saved mods
+  app-data\                 window position and display cache (safe to delete)
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+  Palworld was not found                 the program looks in C:\Program Files (x86)\Steam. If your
+                                         game is somewhere else, open a command prompt in this
+                                         folder and run this with your own Palworld folder:
+    SkinMakerEngine.exe gui --game "D:\SteamLibrary\steamapps\common\Palworld"
+  oodle-data-shared.dll was not found    run FModel once, it downloads this file
+  A Pal has no icon after uninstalling   it still wears the removed skin. Set it to its normal
+                                         look at the Pal Dressing Facility.
+  PalSchema was not found                subscribe to PalSchema in the Workshop and start the
+                                         game once
+  The window stays empty                 install "WebView2 Runtime" from Microsoft
+  OBS shows an empty window              set the Window Capture source's Capture Method to
+                                         "Automatic" or "Windows 10 (1903 and up)"
+  Use a web browser instead              run: SkinMakerEngine.exe gui
