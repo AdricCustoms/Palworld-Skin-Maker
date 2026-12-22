@@ -1,1 +1,3 @@
 * -text
+# hand-written source, although its long lines make GitHub think otherwise
+src/**/*.js linguist-generated=false
