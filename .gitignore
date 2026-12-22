@@ -5,6 +5,7 @@
 !/.gitattributes
 !/README.md
 !/build.js
+!/docs/
 !/download/
 !/src/
 !/test/

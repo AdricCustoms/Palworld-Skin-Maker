@@ -1,46 +1,89 @@
+<div align="center">
+
+<img src="src/assets/fallback_icon.png" width="96" alt="">
+
 # Palworld Skin Maker
 
-Make new looks for any Pal, without Unreal Engine. Paint it, reshape it, add parts from Blender, then install it into your game or package it for the Workshop.
+**Make new looks for any Pal, without Unreal Engine.**
 
-## Download
+[![Build](https://github.com/AdricCustoms/Palworld-Skin-Maker/actions/workflows/build.yml/badge.svg)](https://github.com/AdricCustoms/Palworld-Skin-Maker/actions/workflows/build.yml)
 
-The programs are not stored in this repository. GitHub builds them from the source shown here:
+[**Download**](https://github.com/AdricCustoms/Palworld-Skin-Maker/releases/latest) · [How to use it](download/How%20to%20use%20Skin%20Maker.txt) · [Is it safe?](#is-it-safe) · [Report a problem](https://github.com/AdricCustoms/Palworld-Skin-Maker/issues)
 
-1. Open the **Actions** tab and pick the newest run with a green tick.
-2. Under **Artifacts**, download **Palworld-Skin-Maker**.
-3. Unzip it and open `Palworld Skin Maker.exe`.
+<img src="docs/images/ingame.jpg" width="720" alt="A Gobfin with a pirate hat and lightning markings, made with Skin Maker, standing in Palworld">
 
-The run's summary lists the SHA-256 of both programs. To check a file you have, run this in PowerShell and compare:
+</div>
+
+## What it does
+
+- **Create new skins** that players pick at the Pal Dressing Facility. The original Pal stays as it is.
+- **Change an existing Pal**, starting from the game or from a mod you have installed.
+- **Paint** with colors, fades and galaxies, and set metal, shine and glow.
+- **Reshape** the model with brushes, or resize single body parts.
+- **Use Blender** through glTF, and add new parts such as hats and swords.
+- **Give a skin its own Paldeck entry**, with its own number, stats and text.
+- **Install** into Palworld with one button, or make a package for the Steam Workshop.
+
+| Paint | Shape |
+| --- | --- |
+| ![The Paint tab with a color wheel beside the Pal](docs/images/paint.jpg) | ![The Shape tab with brush and size settings beside the Pal](docs/images/shape.jpg) |
+
+## Get started
+
+**You need**
+
+- Windows, and Palworld installed through Steam
+- [FModel](https://fmodel.app), run once. It downloads the file that reads the game's data. Keep its folder on your Desktop or in Downloads.
+- PalSchema from the Steam Workshop, for new skins
+
+**Install**
+
+1. Download the zip from the [latest release](https://github.com/AdricCustoms/Palworld-Skin-Maker/releases/latest) and unzip it.
+2. Open `Palworld Skin Maker.exe`. Keep both programs in the same folder.
+
+The [how-to](download/How%20to%20use%20Skin%20Maker.txt) covers every tool and what to do if something goes wrong.
+
+## Is it safe?
+
+You don't have to take my word for it. All the source is here, and GitHub builds the programs from it. Nobody uploads them by hand.
+
+- **It stays on your computer.** Skin Maker's own code never connects to the internet. The editor talks to its engine through an address only your PC can reach (`127.0.0.1`), locked with a new random key each time.
+- **It leaves the game's files alone.** Your work is saved as a separate mod. Uninstalling a mod only removes what Skin Maker installed.
+- **It only reads your saves**, to warn you when a Pal still wears a skin you are uninstalling.
+- **It does not need administrator rights.**
+
+Windows may show a warning the first time, because the programs are not code-signed.
+
+### Check your download
+
+Every release lists the SHA-256 of its files and links to the GitHub run that built them. To compare, run this in PowerShell, in the folder you unzipped:
 
 ```powershell
 Get-FileHash "Palworld Skin Maker.exe", "SkinMakerEngine.exe"
 ```
 
-GitHub keeps each build for 90 days. To make a fresh one, open **Actions > Build > Run workflow**.
-
-## What you need
-
-- Windows, and Palworld installed through Steam
-- [FModel](https://fmodel.app), run once, for the file that reads the game's data
-- PalSchema from the Steam Workshop, for new skins
-
-[How to use Skin Maker](download/How%20to%20use%20Skin%20Maker.txt) explains everything else.
-
 ## Build it yourself
 
-On Windows, with Node.js 26:
+On Windows, with [Node.js](https://nodejs.org) 26:
 
 ```
 node build.js
 node test/smoke.js
 ```
 
-There are no packages to install. `src/app/WebView2Loader.dll` is Microsoft's own file, and each build checks its signature.
+There are no packages to install. The window is compiled with the C# compiler that comes with Windows. `src/app/WebView2Loader.dll` is Microsoft's own file, and every build on GitHub checks its signature.
 
 | Folder | What is in it |
 | --- | --- |
-| `src` | the engine (JavaScript) |
-| `src/app` | the program window (C#) |
-| `src/assets` | the editor's pages |
-| `download` | the how-to that goes into the download |
-| `test` | a quick check that the built engine starts |
+| [`src`](src) | the engine (JavaScript) |
+| [`src/app`](src/app) | the program window (C#) |
+| [`src/assets`](src/assets) | the editor's pages |
+| [`test`](test) | a check that the built engine starts and refuses visitors without the key |
+| [`download`](download) | the texts that go into the download |
+| [`.github/workflows`](.github/workflows) | the steps GitHub follows to build and release |
+
+## Credits
+
+Made by [AdricCustoms](https://adriccustoms.com). The parts made by others are listed in the [third-party notices](download/Third-party%20notices.txt).
+
+This is a fan-made tool. It is not affiliated with or endorsed by Pocketpair. Palworld and its characters belong to Pocketpair, Inc.

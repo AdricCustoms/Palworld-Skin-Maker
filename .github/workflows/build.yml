@@ -3,10 +3,11 @@ name: Build
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
-# the build can read the source and nothing else
+# the build can read the source and nothing else; only the release job may publish
 permissions:
   contents: read
 
@@ -43,7 +44,8 @@ jobs:
           $out = New-Item -ItemType Directory "out/Palworld Skin Maker"
           $files = 'Palworld Skin Maker.exe', 'SkinMakerEngine.exe'
           Copy-Item $files $out
-          Copy-Item 'download/How to use Skin Maker.txt' $out
+          Copy-Item 'download/*.txt' $out
+          Copy-Item (Join-Path (Split-Path (Get-Command node).Source) 'LICENSE') (Join-Path $out 'Node.js license.txt') -ErrorAction Stop
           "### SHA-256" >> $env:GITHUB_STEP_SUMMARY
           foreach ($f in $files) { "- ``$f`` ``$((Get-FileHash $f).Hash)``" >> $env:GITHUB_STEP_SUMMARY }
 
@@ -52,3 +54,43 @@ jobs:
           name: Palworld-Skin-Maker
           path: out
           if-no-files-found: error
+
+  # runs only for a version tag such as v2.3.1, and publishes exactly what the job above built
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the build and publish it
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $tag = $env:GITHUB_REF_NAME
+          $version = $tag.Substring(1)
+          if (-not (Select-String -Path src/main.js -SimpleMatch "VERSION='$version'" -Quiet)) { throw "src/main.js is not version $version" }
+
+          gh run download $env:GITHUB_RUN_ID --name Palworld-Skin-Maker --dir out
+          $zip = "Palworld-Skin-Maker-$version.zip"
+          Compress-Archive -Path 'out/*' -DestinationPath $zip
+
+          $run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+          $notes = @(Get-Content "docs/releases/$tag.md")
+          $notes += '', '### Check your download', ''
+          $notes += "GitHub built these files from the source in this repository. [See the build]($run)."
+          $notes += '', '| File | SHA-256 |', '| --- | --- |'
+          foreach ($f in @(Get-Item $zip) + @(Get-ChildItem out -Recurse -Filter *.exe)) {
+            $notes += "| $($f.Name) | `$((Get-FileHash $f).Hash)` |"
+          }
+          $notes | Set-Content notes.md
+          gh release create $tag $zip --verify-tag --title "Palworld Skin Maker $version" --notes-file notes.md
