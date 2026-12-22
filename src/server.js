@@ -4,7 +4,8 @@ const http = require('http'),
   path = require('path'),
   cp = require('child_process'),
   crypto = require('crypto'),
-  { Studio, findOodle } = require('./studio.js'),
+  { Studio } = require('./studio.js'),
+  { Setup } = require('./setup.js'),
   K = require('./skins.js'),
   D = require('./paldeck.js'),
   G = require('./gltfio.js'),
@@ -21,13 +22,35 @@ function running() {
   }
 }
 
-function start({ HOME, game, asset, port, open }) {
+// pages the setup window can open; the page only sends the name
+const LINKS = {
+  fmodel: 'https://github.com/4sval/FModel/releases/latest',
+  net: 'https://dotnet.microsoft.com/download/dotnet/10.0/runtime',
+  schema: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3625280368',
+};
+
+function start({ HOME, game: forced, asset, port, open }) {
   const token = crypto.randomBytes(16).toString('hex'),
     app = !!process.env.SKINMAKER_APP,
-    studio = new Studio({ HOME, game }),
-    modsDir = path.join(game, 'Pal', 'Content', 'Paks', '~mods'),
-    schemaDir = path.join(game, 'Mods', 'NativeMods', 'UE4SS', 'Mods', 'PalSchema', 'mods'),
-    regFile = path.join(studio.dir, 'installed.json');
+    setup = new Setup({ HOME, forced }),
+    regFile = path.join(HOME, 'studio', 'installed.json');
+  let game, studio, modsDir, schemaDir, ready;
+  // starts reading again from scratch when Palworld or the Oodle file was found somewhere else
+  function refresh() {
+    const s = setup.state(),
+      g = s.game.path || 'C:/Program Files (x86)/Steam/steamapps/common/Palworld',
+      now = [g, s.game.ok, s.fmodel.path].join('|');
+    if (now === ready) return s;
+    ready = now;
+    if (studio) for (const id of [...studio.open_.keys()]) studio.drop(id);
+    game = g;
+    studio = new Studio({ HOME, game });
+    modsDir = path.join(game, 'Pal', 'Content', 'Paks', '~mods');
+    schemaDir = path.join(game, 'Mods', 'NativeMods', 'UE4SS', 'Mods', 'PalSchema', 'mods');
+    return s;
+  }
+  refresh();
+  const setupState = () => ({ ...refresh(), schema: fs.existsSync(schemaDir) });
   if (app) {
     process.stdin.on('end', () => process.exit(0));
     process.stdin.on('error', () => process.exit(0));
@@ -202,8 +225,9 @@ function start({ HOME, game, asset, port, open }) {
       .sort((a, b) => a.title.localeCompare(b.title));
   }
   function home() {
-    const oodle = !!findOodle(),
-      gameOk = fs.existsSync(path.join(game, 'Pal/Content/Paks/Pal-Windows.pak')),
+    const now = setupState(),
+      oodle = now.fmodel.ok,
+      gameOk = now.game.ok,
       R = reg();
     let names = new Map();
     if (oodle && gameOk)
@@ -214,7 +238,8 @@ function start({ HOME, game, asset, port, open }) {
     return {
       oodle,
       game: gameOk,
-      schema: fs.existsSync(schemaDir),
+      schema: now.schema,
+      first: now.first,
       dir: studio.dir,
       sources: src.map((s) => ({ id: s.id, name: s.name, kind: s.kind })),
       mods: K.mods(studio).map((m) => ({
@@ -319,6 +344,7 @@ function start({ HOME, game, asset, port, open }) {
       };
       if (req.method === 'GET') {
         if (op === 'home') return send(res, 200, home());
+        if (op === 'setup') return send(res, 200, setupState());
         if (op === 'assets') return send(res, 200, modelsOf(s));
         // everything there is, grouped: installed mods first, the game last
         if (op === 'allmodels')
@@ -519,9 +545,20 @@ function start({ HOME, game, asset, port, open }) {
       }
       if (op === 'install') return send(res, 200, install(j));
       if (op === 'uninstall') return send(res, 200, uninstall(j));
+      if (op === 'setup') {
+        if (j.game) setup.pickGame(j.game);
+        if (j.fmodel) setup.pickFmodel(j.fmodel);
+        if (j.done) setup.keep({ done: true });
+        return send(res, 200, setupState());
+      }
+      if (op === 'link') {
+        if (!Object.hasOwn(LINKS, j.to)) return send(res, 404, {});
+        cp.spawn('explorer.exe', [LINKS[j.to]], { detached: true, stdio: 'ignore' }).unref();
+        return send(res, 200, {});
+      }
       if (op === 'folder') {
         const M = j.mod && K.readMod(studio, String(j.mod)),
-          d = M ? K.pack(studio, M.mod) : studio.dir;
+          d = j.fmodel ? setup.drop : M ? K.pack(studio, M.mod) : studio.dir;
         fs.mkdirSync(d, { recursive: true });
         cp.spawn('explorer.exe', [d], { detached: true, stdio: 'ignore' }).unref();
         return send(res, 200, {});

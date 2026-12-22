@@ -1,0 +1,10 @@
+Skin Maker needs one file that FModel downloads. You only do this once.
+
+1. Download FModel.zip, under Assets on this page:
+   https://github.com/4sval/FModel/releases/latest
+2. Unzip it into this folder.
+3. Open FModel.exe. Press the "..." button beside Directory, pick your Palworld folder and
+   press OK.
+
+Skin Maker finds the file by itself. If you already use FModel, you can skip this: Skin Maker
+looks for it, and you can also choose its folder under Options.

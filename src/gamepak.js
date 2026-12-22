@@ -1,80 +1,73 @@
 // read-only access to any Palworld pak: v11 (game and most mods, Oodle/Zlib/none) and the older v3 layout. Returns the
-// same interface as pak.js plus read() that understands Oodle. Oodle comes from a DLL already on this PC (FModel's copy).
+// same interface as pak.js plus read() that understands Oodle. Oodle comes from a DLL already on this PC (FModel's copy, see setup.js).
 const fs = require('fs'),
-  path = require('path'),
-  os = require('os'),
   zlib = require('zlib'),
   pak = require('./pak.js');
 const { R } = pak;
-let dll = null,
-  fn = null;
-const candidates = () => {
-  const h = os.homedir(),
-    c = [
-      process.env.OODLE_DLL,
-      path.join(h, 'Desktop/Palworld Modding/Fmodel/Output/.data/oodle-data-shared.dll'),
-      path.join(h, 'Desktop/FModel/Output/.data/oodle-data-shared.dll'),
-      path.join(h, 'Downloads/FModel/Output/.data/oodle-data-shared.dll'),
-    ];
-  return c.filter(Boolean);
-};
-
-const findOodle = () => dll || (dll = candidates().find((f) => fs.existsSync(f)) || null);
-function oodle(src, n) {
-  if (!fn) {
-    const f = findOodle();
-    if (!f)
-      throw Error(
-        'This pak is Oodle-compressed and oodle-data-shared.dll was not found. Run FModel once, or set OODLE_DLL to the file.',
-      );
-    const ffi = require('node:ffi');
-    const lib = ffi.dlopen(f, {
-      OodleLZ_Decompress: {
-        return: 'int64',
-        arguments: [
-          'pointer',
-          'int64',
-          'pointer',
-          'int64',
-          'int32',
-          'int32',
-          'int32',
-          'pointer',
-          'int64',
-          'pointer',
-          'pointer',
-          'pointer',
-          'int64',
-          'int32',
-        ],
-      },
-    });
-    const g = lib.functions.OodleLZ_Decompress;
-    fn = (s, n) => {
-      const out = Buffer.alloc(n),
-        b = Buffer.from(s);
-      const k = Number(
-        g(
-          ffi.getRawPointer(b),
-          BigInt(b.length),
-          ffi.getRawPointer(out),
-          BigInt(n),
-          1,
-          0,
-          0,
-          0n,
-          0n,
-          0n,
-          0n,
-          0n,
-          0n,
-          3,
-        ),
-      );
-      if (k !== n) throw Error('Oodle returned ' + k + ' of ' + n + ' bytes');
-      return out;
-    };
+let fn = null;
+function load(f) {
+  const ffi = require('node:ffi');
+  const lib = ffi.dlopen(f, {
+    OodleLZ_Decompress: {
+      return: 'int64',
+      arguments: [
+        'pointer',
+        'int64',
+        'pointer',
+        'int64',
+        'int32',
+        'int32',
+        'int32',
+        'pointer',
+        'int64',
+        'pointer',
+        'pointer',
+        'pointer',
+        'int64',
+        'int32',
+      ],
+    },
+  });
+  const g = lib.functions.OodleLZ_Decompress;
+  return (s, n) => {
+    const out = Buffer.alloc(n),
+      b = Buffer.from(s);
+    const k = Number(
+      g(
+        ffi.getRawPointer(b),
+        BigInt(b.length),
+        ffi.getRawPointer(out),
+        BigInt(n),
+        1,
+        0,
+        0,
+        0n,
+        0n,
+        0n,
+        0n,
+        0n,
+        0n,
+        3,
+      ),
+    );
+    if (k !== n) throw Error('Oodle returned ' + k + ' of ' + n + ' bytes');
+    return out;
+  };
+}
+// starts using this copy of the DLL; false when it cannot be loaded, for example while FModel is still downloading it
+function useOodle(f) {
+  try {
+    fn = load(f);
+    return true;
+  } catch {
+    return false;
   }
+}
+function oodle(src, n) {
+  if (!fn)
+    throw Error(
+      'oodle-data-shared.dll was not found. Open Options on the first screen to set it up.',
+    );
   return fn(src, n);
 }
 
@@ -154,4 +147,4 @@ function openAny(p) {
   return k;
 }
 
-module.exports = { openAny, findOodle, oodle };
+module.exports = { openAny, useOodle, oodle };

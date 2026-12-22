@@ -214,6 +214,84 @@
         padding: 12px 16px;
         margin-bottom: 20px;
       }
+      /* setup and options */
+      dialog {
+        width: min(640px, calc(100vw - 40px));
+        max-height: calc(100vh - 40px);
+        overflow: auto;
+        padding: 26px 28px 0;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--panel);
+        color: var(--text);
+      }
+      dialog::backdrop {
+        background: #080a11b8;
+      }
+      dialog h2:focus {
+        outline: none;
+      }
+      dialog .lead {
+        margin-bottom: 8px;
+      }
+      dialog section {
+        border-top: 1px solid var(--line);
+        padding: 16px 0;
+      }
+      dialog h3 {
+        font-size: 16px;
+        margin: 0 0 4px;
+      }
+      dialog .tag {
+        margin-left: 6px;
+        font-weight: 400;
+      }
+      dialog .tag.bad {
+        color: var(--bad);
+      }
+      dialog ol {
+        margin: 12px 0;
+        padding-left: 22px;
+      }
+      dialog li {
+        margin-bottom: 14px;
+      }
+      dialog li .row {
+        margin: 6px 0;
+      }
+      .path {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .path button {
+        flex: none;
+      }
+      button.link {
+        border: 0;
+        padding: 0;
+        background: none;
+        color: var(--accent);
+        font-size: inherit;
+        text-decoration: underline;
+      }
+      .foot {
+        position: sticky;
+        bottom: 0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 14px;
+        margin: 0 -28px;
+        padding: 14px 28px;
+        border-top: 1px solid var(--line);
+        background: var(--panel);
+      }
+      #suMsg {
+        margin-right: auto;
+        color: var(--bad);
+        font-size: 13px;
+      }
       /* choosing */
       .pick {
         display: flex;
@@ -650,7 +728,88 @@
       <h1 id="title">Palworld Skin Maker</h1>
       <button id="details" hidden>Skin details</button>
       <div id="msg" role="status"></div>
+      <button id="options">Options</button>
     </header>
+
+    <dialog id="setup" aria-labelledby="suTitle">
+      <h2 id="suTitle" tabindex="-1">Options</h2>
+      <p class="lead" id="suLead"></p>
+
+      <section>
+        <h3>Palworld <span class="tag" id="suGameTag"></span></h3>
+        <p class="hint" id="suGameHelp">
+          Pick the folder that Palworld is installed in. To see where it is, right-click Palworld in
+          Steam and choose Manage &gt; Browse local files.
+        </p>
+        <div class="path">
+          <input
+            type="text"
+            id="suGame"
+            aria-label="Palworld folder"
+            placeholder="Palworld folder"
+            spellcheck="false"
+          /><button id="suGameGo">Choose folder…</button>
+        </div>
+      </section>
+
+      <section>
+        <h3>FModel <span class="tag" id="suFmTag"></span></h3>
+        <div id="suSteps">
+          <p class="hint">
+            FModel is a free program that downloads oodle-data-shared.dll, the file that opens
+            Palworld's files. You only need to do this once.
+          </p>
+          <ol>
+            <li>
+              Download <b>FModel.zip</b>. It is under Assets on the page that opens.
+              <div class="row"><button data-link="fmodel">Download FModel</button></div>
+            </li>
+            <li id="suUnzip">
+              Open the zip and drag what is inside into Skin Maker's FModel folder.
+              <div class="row"><button id="suDrop">Open the FModel folder</button></div>
+              <p class="hint" id="suZip" hidden>
+                FModel.zip is in the folder. Right-click it and choose Extract All, then Extract.
+              </p>
+            </li>
+            <li id="suRun">
+              Open <b>FModel.exe</b> there. Press the <b>…</b> button beside Directory, pick your
+              Palworld folder and press <b>OK</b>.
+              <div class="row"><button id="suCopy">Copy the Palworld folder's path</button></div>
+              <p class="hint">
+                If Windows says that .NET is missing, install the Desktop Runtime for x64, then open
+                FModel again. <button class="link" data-link="net">Get .NET from Microsoft</button>
+              </p>
+            </li>
+          </ol>
+          <p id="suWait" role="status"></p>
+          <p class="hint">Is FModel somewhere else already? Choose its folder.</p>
+        </div>
+        <div class="path">
+          <input
+            type="text"
+            id="suFm"
+            aria-label="FModel folder"
+            placeholder="FModel folder"
+            spellcheck="false"
+          /><button id="suFmGo">Choose folder…</button>
+        </div>
+      </section>
+
+      <section>
+        <h3>PalSchema <span class="tag" id="suPsTag"></span></h3>
+        <p class="hint" id="suPsHelp">
+          Only needed for new skins. Subscribe to it in the Steam Workshop, then start Palworld
+          once.
+        </p>
+        <div class="row" id="suPsRow">
+          <button data-link="schema">Open PalSchema in the Workshop</button>
+        </div>
+      </section>
+
+      <div class="foot">
+        <span id="suMsg" role="alert"></span><button id="suDone">Close</button>
+      </div>
+    </dialog>
 
     <div class="screen" id="home">
       <div class="wrap">

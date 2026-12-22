@@ -24,7 +24,8 @@ async function api(op, q = {}, body, as = 'json') {
 }
 
 const post = (op, o, q = {}) => api(op, q, JSON.stringify(o));
-let busy = 0;
+let busy = 0,
+  later = null; // what to show once the current job is done
 const guard =
   (f) =>
   async (...a) => {
@@ -36,6 +37,11 @@ const guard =
       say(e.message, 'bad');
     } finally {
       busy--;
+      if (!busy && later) {
+        const go = later;
+        later = null;
+        guard(go)();
+      }
     }
   };
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)),
@@ -81,6 +87,7 @@ function show(s, title) {
   screen = s;
   for (const x of SCREENS) $(x).hidden = x !== s;
   $('back').hidden = s === 'home';
+  $('options').hidden = s !== 'home';
   $('title').textContent = title || 'Palworld Skin Maker';
   $('details').hidden = !(s === 'editor' && job.type === 'skin');
   if (s === 'editor') draw();
@@ -89,14 +96,11 @@ function show(s, title) {
 async function goHome() {
   HOME = await api('home');
   const w = [];
-  if (!HOME.game) w.push('Palworld was not found in its usual Steam folder.');
-  if (!HOME.oodle)
-    w.push(
-      'oodle-data-shared.dll was not found, so the game files cannot be read. Run FModel once to get it, then open this program again.',
-    );
+  if (!HOME.game) w.push('Palworld was not found. Open Options to choose its folder.');
+  if (!HOME.oodle) w.push('FModel is not set up yet. Open Options and follow the steps.');
   if (HOME.game && !HOME.schema)
     w.push(
-      'PalSchema is not installed. You can make new skins, but Palworld needs PalSchema to show them.',
+      'PalSchema is not installed. You can make new skins, but Palworld needs PalSchema to show them. Options has a link to it.',
     );
   $('warn').innerHTML = w.map((t) => `<div class="note">${esc(t)}</div>`).join('');
   $('goNew').disabled = $('goReplace').disabled = !HOME.game || !HOME.oodle;
@@ -127,6 +131,108 @@ async function goHome() {
   show('home');
 }
 $('goReplace').onclick = guard(() => openModels('all'));
+
+// ---------- setup and options ----------
+let suState = null,
+  suTimer = 0;
+const suSay = (t = '') => ($('suMsg').textContent = t);
+function drawSetup(s) {
+  const was = suState;
+  suState = s;
+  const tag = (id, ok, no) => {
+    $(id).textContent = ok ? 'Ready' : no;
+    $(id).classList.toggle('bad', !ok);
+  };
+  tag('suGameTag', s.game.ok, 'Not found');
+  tag('suFmTag', s.fmodel.ok, 'Not set up');
+  tag('suPsTag', s.schema, 'Not installed');
+  $('suGameHelp').hidden = s.game.ok;
+  $('suSteps').hidden = s.fmodel.ok;
+  $('suPsHelp').hidden = $('suPsRow').hidden = s.schema;
+  $('suZip').hidden = !s.fmodel.zip || s.fmodel.exe;
+  $('suCopy').disabled = !s.game.ok;
+  $('suWait').textContent = s.fmodel.exe
+    ? 'FModel is in place. Now do step 3.'
+    : 'This window notices by itself when you are done.';
+  // a path being typed is left alone
+  if (was?.game.path !== s.game.path) $('suGame').value = s.game.path;
+  if (was?.fmodel.path !== s.fmodel.path) $('suFm').value = s.fmodel.path;
+  const all = s.game.ok && s.fmodel.ok;
+  $('suLead').textContent = all
+    ? 'Everything Skin Maker needs is ready.'
+    : 'Skin Maker reads the Pals from your own game. It needs to know where two things are.';
+  $('suDone').textContent = s.first && all ? 'Start making skins' : 'Close';
+  $('suDone').classList.toggle('primary', all);
+}
+
+async function openSetup() {
+  suState = null;
+  suSay();
+  const s = await api('setup');
+  $('suTitle').textContent = s.first ? 'Welcome to Skin Maker' : 'Options';
+  drawSetup(s);
+  if (!$('setup').open) $('setup').showModal();
+  $('suTitle').focus();
+  clearTimeout(suTimer);
+  suTimer = setTimeout(watchSetup, 2000);
+}
+
+// FModel and Palworld are looked for again while something is missing
+async function watchSetup() {
+  if (!$('setup').open) return;
+  if (!suState.game.ok || !suState.fmodel.ok || !suState.schema)
+    try {
+      drawSetup(await api('setup'));
+    } catch {}
+  suTimer = setTimeout(watchSetup, 2000);
+}
+
+async function pickFolder(what, p) {
+  suSay();
+  if (!p) return;
+  try {
+    const s = await post('setup', { [what]: p });
+    drawSetup(s);
+    $('suGame').value = s.game.path;
+    if (s.fmodel.ok) $('suFm').value = s.fmodel.path;
+  } catch (e) {
+    suSay(e.message);
+  }
+}
+for (const [what, box, go, title] of [
+  ['game', 'suGame', 'suGameGo', 'Where is Palworld?'],
+  ['fmodel', 'suFm', 'suFmGo', 'Where is FModel?'],
+]) {
+  $(box).onchange = () => pickFolder(what, $(box).value.trim());
+  // only the program window can show the Windows folder chooser; in a browser the path is typed or pasted
+  $(go).hidden = !APP;
+  $(go).onclick = () => pickFolder(what, prompt('folder:' + title + '|' + $(box).value));
+}
+const suDo = (f) => async () => {
+  suSay();
+  try {
+    await f();
+  } catch (e) {
+    suSay(e.message);
+  }
+};
+for (const b of document.querySelectorAll('[data-link]'))
+  b.onclick = suDo(() => post('link', { to: b.dataset.link }));
+$('suDrop').onclick = suDo(() => post('folder', { fmodel: true }));
+$('suCopy').onclick = suDo(async () => {
+  await navigator.clipboard.writeText(suState.game.path);
+  $('suCopy').textContent = 'Copied';
+  setTimeout(() => ($('suCopy').textContent = "Copy the Palworld folder's path"), 1500);
+});
+$('suDone').onclick = () => $('setup').close();
+$('setup').onclose = guard(async () => {
+  clearTimeout(suTimer);
+  await post('setup', { done: true });
+  PALS = [];
+  await goHome();
+});
+$('options').onclick = guard(openSetup);
+
 let groups = [];
 async function openModels(id) {
   $('msrc').innerHTML =
@@ -1297,6 +1403,20 @@ function areaName(a) {
     : n.join(', ');
 }
 
+// a saved skin's materials end in its id, such as MI_PinkCat_Body_TopHat
+function sectionName(s, i) {
+  const p = M.props.find((p) => p.sec === i);
+  if (p) return part(p.b).name;
+  let n = M.mats[s.mat]?.name || 'part ' + (i + 1);
+  const end = job.type === 'skin' ? '_' + job.form.id : '';
+  if (end && n.endsWith(end)) n = n.slice(0, -end.length);
+  return partName(
+    n
+      .replace(/^M[Il]_/, '')
+      .replace(/^.*_(?=(eye|mouth|body|brow|extra|parts|fur|wing|jewel|weapon))/i, ''),
+  );
+}
+
 function panel() {
   $('info').textContent = `${M.verts.toLocaleString()} points, ${M.tris.toLocaleString()} faces`;
   M.parts = parts();
@@ -1308,7 +1428,7 @@ function panel() {
   $('parts').innerHTML = M.sections
     .map(
       (s, i) =>
-        `<label class="c"><input type="checkbox" data-s="${i}" checked>${esc(partName((M.mats[s.mat]?.name || 'part ' + (i + 1)).replace(/^M[Il]_/, '').replace(/^.*_(?=(eye|mouth|body|brow|extra|parts|fur|wing|jewel|weapon))/i, '')))}</label>`,
+        `<label class="c"><input type="checkbox" data-s="${i}" checked>${esc(sectionName(s, i))}</label>`,
     )
     .join('');
   $('blendHint').textContent =
@@ -1807,7 +1927,9 @@ function selUI() {
   for (const b of $('unit').children) b.classList.toggle('on', b.dataset.v === unit);
   $('selTxt').textContent = n
     ? 'Selected: ' + areaName(chosen()) + '.'
-    : 'Nothing selected, so you can paint anywhere.';
+    : $('tab-shape').hidden
+      ? 'Nothing selected, so you can paint anywhere.'
+      : 'Nothing selected, so the brushes work everywhere.';
   $('selNone').disabled = !n;
   $('selFlip').disabled = !n;
   $('selFill').disabled = !n;
@@ -2501,18 +2623,27 @@ function setTool(t) {
 for (const b of document.querySelectorAll('[data-t]')) b.onclick = () => setTool(b.dataset.t);
 function setTab(t) {
   for (const b of $('tabs').children) b.classList.toggle('on', b.dataset.tab === t);
-  if (t === 'deck') guard(showDeck)();
+  later = null;
+  if (t === 'deck') {
+    if (busy) {
+      $('tab-deck').innerHTML = '<p class="hint">Loading…</p>';
+      later = () => M && showDeck();
+    } else guard(showDeck)();
+  }
   for (const x of ['paint', 'shape', 'files', 'deck', 'save']) $('tab-' + x).hidden = x !== t;
   $('tPaint').hidden = t !== 'paint';
   $('tShape').hidden = t !== 'shape';
   $('selBox').hidden = t !== 'paint' && t !== 'shape';
   $('selFill').hidden = t !== 'paint';
+  selUI();
   if (t === 'shape') $('resizeAt').append($('selBox'));
   else if (t === 'paint') $('selAt').append($('selBox'));
   cur = -1;
   setTool(t === 'paint' ? 'fill' : 'orbit');
   if (t === 'save') {
-    if (job.type === 'skin' && autoIcon && M) makeIcon(true);
+    const icon = () => M && job.type === 'skin' && autoIcon && makeIcon(true);
+    if (busy) later = icon;
+    else icon();
     status();
     if (job.type === 'skin' && !deckInfo) loadDeck().then(status, () => {});
   }
@@ -2764,7 +2895,7 @@ async function loadDeck() {
   const D = deckInfo;
   if (job.type === 'skin' && !D.none && (!job.deck || job.deck.no === undefined))
     job.deck = {
-      on: job.deck ? job.deck.on : !!D.no,
+      on: !!job.deck?.on,
       no: D.no || '',
       suffix: D.next || '',
       name: '',
@@ -2823,7 +2954,7 @@ async function showDeck() {
           ([k, n]) => `<option value="${k}" ${d.elements[i] === k ? 'selected' : ''}>${n}</option>`,
         )
         .join('')}</select>`;
-  T.innerHTML = `<label class="c"><input type="checkbox" id="dOn" ${d.on ? 'checked' : ''}><b>Give it its own Paldeck entry</b></label><p class="hint">The game counts it as a new kind of Pal, next to ${esc(D.name)}. Everyone who plays together needs the mod, and these Pals should be released before the mod is removed.</p><div id="dForm" ${d.on ? '' : 'hidden'}>
+  T.innerHTML = `<label class="c"><input type="checkbox" id="dOn" ${d.on ? 'checked' : ''}><b>Give it its own Paldeck entry</b></label><p class="hint">Leave this off for a skin that is only a new look. With it, the game counts it as a new kind of Pal, next to ${esc(D.name)}: everyone who plays together needs the mod, and these Pals should be released before the mod is removed.</p><div id="dForm" ${d.on ? '' : 'hidden'}>
  <div class="deckno"><div class="field"><label for="dNo">Number</label><input type="number" id="dNo" min="1" max="9999" value="${esc(d.no)}"></div><div class="field"><label for="dSfx">Letter</label><input type="text" id="dSfx" maxlength="2" value="${esc(d.suffix)}"></div></div><p class="hint" id="dHint"></p>
  <div class="field"><label for="dName">Name</label><input type="text" id="dName" maxlength="40" value="${esc(d.name)}" placeholder="${esc(job.form.name)}"></div><div class="field"><label for="dLong">Paldeck text</label><textarea id="dLong" maxlength="600" placeholder="${esc(D.desc)}">${esc(d.long)}</textarea><p class="hint">Left empty, it uses ${esc(D.name)}'s text.</p></div>
  <div class="field"><label for="dPar">Hatches from ${esc(D.name)} and</label><select id="dPar"><option value="">Nothing yet</option>${PALS.filter(
@@ -3286,4 +3417,5 @@ guard(async () => {
   initGL();
   drawWheel();
   await goHome();
+  if (HOME.first || !HOME.game || !HOME.oodle) await openSetup();
 })();

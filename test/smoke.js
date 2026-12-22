@@ -51,6 +51,11 @@ const got = async (d) => {
       'it reports that the game is missing',
       home.status === 200 && (await home.json()).game === false,
     );
+    const setup = await get('/api/setup', { 'x-token': m[1] });
+    check(
+      'a first start asks for the setup',
+      setup.status === 200 && (await setup.json()).game.ok === false,
+    );
     end(0, 'All checks passed.');
   } catch (e) {
     end(1, 'FAILED: ' + e.message);

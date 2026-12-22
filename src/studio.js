@@ -2,7 +2,7 @@
 // It never writes to the game's own pak or to a Workshop folder. Replacements go to HOME/studio/<name>_99_P.pak, new skins to HOME/studio/<Mod>/ (skins.js).
 const fs = require('fs'),
   path = require('path');
-const { openAny, findOodle } = require('./gamepak.js'),
+const { openAny } = require('./gamepak.js'),
   K = require('./skel.js'),
   X = require('./texfmt.js'),
   { writePak } = require('./packer.js'),
@@ -791,4 +791,4 @@ function footer() {
   return f;
 }
 
-module.exports = { resized, Studio, pkg, dupTable, sizeOf, globalPose, F32, findOodle };
+module.exports = { resized, Studio, pkg, dupTable, sizeOf, globalPose, F32 };

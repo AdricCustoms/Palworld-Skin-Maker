@@ -19,12 +19,26 @@ This guide makes one skin from start to finish: a Cattiva with blue paint and a 
 
 | You need | Why |
 | --- | --- |
-| Windows, and Palworld from Steam | Skin Maker reads the Pals from your own game |
-| [FModel](https://fmodel.app), run once | it downloads `oodle-data-shared.dll`, which opens the game's files. Keep the folder on your Desktop or in Downloads, named `FModel` |
+| Windows, and Palworld from Steam | Skin Maker reads the Pals from your own game, on any drive |
+| [FModel](https://github.com/4sval/FModel/releases/latest), run once | it downloads `oodle-data-shared.dll`, which opens the game's files |
 | PalSchema, from the Steam Workshop | only for new skins |
 | [Blender](https://www.blender.org) | only for props and bigger model changes. This guide was tested with Blender 5.3 |
 
 Download the zip from the [latest release](https://github.com/AdricCustoms/Palworld-Skin-Maker/releases/latest), unzip it, and open `Palworld Skin Maker.exe`. Keep both programs in the same folder.
+
+### The first time you open it
+
+Skin Maker looks for Palworld and FModel by itself. If both say **Ready**, press **Start making skins** and you are done. If not, this window walks you through it:
+
+![The setup window: Palworld is found, and three steps to set up FModel](images/guide/setup.jpg)
+
+1. **Download FModel** opens its download page. Take `FModel.zip`, under Assets.
+2. **Open the FModel folder** opens a folder made for it, inside Skin Maker's own folder. Open the zip and drag what is inside into that folder.
+3. Open `FModel.exe` there. Press the **…** button beside Directory, pick your Palworld folder and press **OK**. FModel then downloads the file, and Skin Maker's window changes to **Ready** by itself.
+
+FModel needs .NET 10 from Microsoft. If Windows says it is missing, the setup window has a link to it.
+
+Do you have FModel already, or is Palworld in an unusual place? Use **Choose folder…**. You can change both later with **Options** on the first screen.
 
 ## 2. Choose what to make
 
@@ -150,11 +164,13 @@ Every texture is listed at the bottom of the **Files** tab. Press **Export PNG**
 
 ## 8. Paldeck entry
 
-> **A new skin gets its own Paldeck entry unless you turn it off.** If you only want a new look, open the **Paldeck** tab and untick **Give it its own Paldeck entry**.
+A new skin is only a new look, and most skins should stay that way. To make it a Pal of its own, open the **Paldeck** tab and tick **Give it its own Paldeck entry**.
+
+> Skins you saved with version 2.3.2 or older keep the entry they have. Untick it there if you only wanted a new look.
 
 ![The Paldeck tab with the checkbox, number, name and text](images/guide/paldeck.jpg)
 
-With an entry of its own, the game treats it as a new kind of Pal, with its own number, name, stats and work levels. Then:
+The game then treats it as a new kind of Pal, with its own number, name, stats and work levels:
 
 - Pick the second parent it hatches from, or players have no way to get it.
 - Everyone who plays together needs the mod.
@@ -178,8 +194,8 @@ With an entry of its own, the game treats it as a new kind of Pal, with its own 
 
 | What you see | What to do |
 | --- | --- |
-| Palworld was not found | Skin Maker looks in `C:\Program Files (x86)\Steam`. For another folder, open a command prompt in Skin Maker's folder and run `SkinMakerEngine.exe gui --game "D:\SteamLibrary\steamapps\common\Palworld"` with your own path |
-| oodle-data-shared.dll was not found | run FModel once, and keep its folder on your Desktop or in Downloads |
+| Palworld was not found | press **Options** and choose its folder. In Steam, right-click Palworld and choose **Manage > Browse local files** to see where it is |
+| FModel is not set up yet | press **Options** and follow the steps. If it stays that way, open FModel once more and wait until it has loaded |
 | PalSchema was not found | subscribe to it in the Workshop and start the game once |
 | The prop became part of the body | it uses one of the Pal's materials. Give it its own material in Blender |
 | Part of the Pal turned into a prop | its material was renamed in Blender. Use the original name |

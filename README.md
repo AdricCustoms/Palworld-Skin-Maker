@@ -33,7 +33,7 @@
 **You need**
 
 - Windows, and Palworld installed through Steam
-- [FModel](https://fmodel.app), run once. It downloads the file that reads the game's data. Keep its folder on your Desktop or in Downloads.
+- [FModel](https://github.com/4sval/FModel/releases/latest), run once. It downloads the file that reads the game's data. Skin Maker shows you how the first time you open it, and finds FModel by itself if you already use it.
 - PalSchema from the Steam Workshop, for new skins
 
 **Install**

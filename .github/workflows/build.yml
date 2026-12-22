@@ -44,7 +44,7 @@ jobs:
           $out = New-Item -ItemType Directory "out/Palworld Skin Maker"
           $files = 'Palworld Skin Maker.exe', 'SkinMakerEngine.exe'
           Copy-Item $files $out
-          Copy-Item 'download/*.txt' $out
+          Copy-Item 'download/*' $out -Recurse
           Copy-Item (Join-Path (Split-Path (Get-Command node).Source) 'LICENSE') (Join-Path $out 'Node.js license.txt') -ErrorAction Stop
           "### SHA-256" >> $env:GITHUB_STEP_SUMMARY
           foreach ($f in $files) { "- ``$f`` ``$((Get-FileHash $f).Hash)``" >> $env:GITHUB_STEP_SUMMARY }

@@ -1,4 +1,4 @@
-PALWORLD SKIN MAKER 2.3.2
+PALWORLD SKIN MAKER 2.3.3
 =========================
 
 Make new looks for any Pal, without Unreal Engine. Double-click "Palworld Skin Maker.exe".
@@ -16,10 +16,14 @@ mods, are never changed: your work is always saved as a separate mod.
 BEFORE YOU START
 ----------------
   - Windows, and Palworld installed through Steam.
-  - FModel, run once. It downloads oodle-data-shared.dll, which reads the game's files. Keep the
-    FModel folder on your Desktop or in Downloads and name it FModel.
-  - PalSchema from the Workshop, for new skins.
   - Unzip this folder first. Do not run the program from inside the zip.
+  - FModel, run once. It downloads oodle-data-shared.dll, which reads the game's files.
+  - PalSchema from the Workshop, for new skins.
+
+The first time you open Skin Maker, it looks for these by itself. If something is missing, it
+shows the steps and the links. FModel goes in the FModel folder next to this file, or anywhere
+else if you already have it. "Options" on the first screen opens this window again, to choose
+another Palworld or FModel folder.
 
 
 MODELS FROM OTHER MODS
@@ -135,7 +139,7 @@ skeleton, and cannot bring in new parts. Each texture can also be saved as a PNG
 PALDECK
 -------
 When you change an existing Pal, the Paldeck tab shows its number, stats, skills and drops.
-For a new skin it makes an entry of its own. The number is filled in: the next free letter after
+A new skin is only a new look, unless you tick "Give it its own Paldeck entry". The number is filled in: the next free letter after
 the original Pal, so #013 becomes #013B, or #013C when 13B is taken. The game's own Pals and
 the mods you have installed are counted. You can change the number, letter, name, text,
 elements, stats and work levels.
@@ -144,7 +148,8 @@ An entry of its own is a new kind of Pal, not only a look:
   - Pick the second parent it hatches from, or players have no way to get it.
   - Everyone who plays together needs the mod.
   - Release these Pals before you uninstall the mod.
-Untick "Give it its own Paldeck entry" for a skin that is only a look.
+Skins saved with 2.3.2 or older keep the entry they have. Untick it for a skin that is only a
+look.
 
 
 PLAY AND SHARE
@@ -168,17 +173,16 @@ WHERE THINGS ARE
 ----------------
   Palworld Skin Maker.exe   the program. You can make a shortcut to it, but keep it here.
   SkinMakerEngine.exe       the engine it runs. Both files must stay in this folder.
-  studio\                   your saved mods
+  FModel\                   a place for FModel. Skin Maker reads one file that it downloads.
+  studio\                   your saved mods, and your choices from Options
   app-data\                 window position and display cache (safe to delete)
 
 
 IF SOMETHING GOES WRONG
 -----------------------
-  Palworld was not found                 the program looks in C:\Program Files (x86)\Steam. If your
-                                         game is somewhere else, open a command prompt in this
-                                         folder and run this with your own Palworld folder:
-    SkinMakerEngine.exe gui --game "D:\SteamLibrary\steamapps\common\Palworld"
-  oodle-data-shared.dll was not found    run FModel once, it downloads this file
+  Palworld was not found                 press Options and choose its folder. In Steam, right-click
+                                         Palworld > Manage > Browse local files to see it.
+  FModel is not set up yet               press Options and follow the steps
   A Pal has no icon after uninstalling   it still wears the removed skin. Set it to its normal
                                          look at the Pal Dressing Facility.
   PalSchema was not found                subscribe to PalSchema in the Workshop and start the

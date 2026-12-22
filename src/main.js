@@ -2,7 +2,7 @@
 const fs = require('fs'),
   path = require('path'),
   cp = require('child_process');
-const VERSION = '2.3.2';
+const VERSION = '2.3.3';
 let sea = null;
 try {
   sea = require('node:sea');
@@ -30,7 +30,7 @@ else if (!cmd || cmd === 'gui')
   require('./server.js').start({
     HOME,
     asset,
-    game: opt('game') || 'C:/Program Files (x86)/Steam/steamapps/common/Palworld',
+    game: opt('game'),
     port: +opt('port') || 0,
     open: !a.includes('--no-open'),
   });

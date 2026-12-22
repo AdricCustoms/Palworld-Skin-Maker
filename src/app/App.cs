@@ -13,8 +13,8 @@ using System.Windows.Forms;
 
 [assembly:AssemblyTitle("Palworld Skin Maker")]
 [assembly:AssemblyProduct("Palworld Skin Maker")]
-[assembly:AssemblyVersion("2.3.2.0")]
-[assembly:AssemblyFileVersion("2.3.2.0")]
+[assembly:AssemblyVersion("2.3.3.0")]
+[assembly:AssemblyFileVersion("2.3.3.0")]
 
 // ---- the few WebView2 COM interfaces used; unused slots only keep the order ----
 [StructLayout(LayoutKind.Sequential)]
@@ -150,6 +150,39 @@ interface IDialogArgs {
 [ComImport, Guid("c10e7f7b-b585-46f0-a623-8befbf3e4ee0"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IDeferral { void Complete(); }
 
+// ---- the Windows folder chooser; .NET's own one is an old tree without an address bar ----
+[ComImport, Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IShellItem {
+    void a1();
+    void a2();
+    void GetDisplayName(uint kind, [MarshalAs(UnmanagedType.LPWStr)] out string name);
+}
+
+[ComImport, Guid("42f85136-db7e-439c-85f1-e4075d135fc8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IFileDialog {
+    [PreserveSig] int Show(IntPtr owner);
+    void a2();
+    void a3();
+    void a4();
+    void a5();
+    void a6();
+    void SetOptions(uint o);
+    void GetOptions(out uint o);
+    void a9();
+    void SetFolder(IShellItem i);
+    void b2();
+    void b3();
+    void b4();
+    void b5();
+    void SetTitle([MarshalAs(UnmanagedType.LPWStr)] string t);
+    void b7();
+    void b8();
+    void GetResult(out IShellItem i);
+}
+
+[ComImport, Guid("dc1c5a9c-e88a-4dde-a5a1-60f82a20aef7")]
+class FileOpenDialog { }
+
 class EnvDone : IEnvDone {
     public Action<int, IEnv> f;
     public int Invoke(int hr, IEnv e) {
@@ -197,6 +230,9 @@ class MainForm : Form {
     static extern bool ShowWindow(IntPtr h, int c);
     [DllImport("user32")]
     static extern bool IsIconic(IntPtr h);
+
+    [DllImport("shell32", CharSet = CharSet.Unicode)]
+    static extern int SHCreateItemFromParsingName(string path, IntPtr ctx, [In] ref Guid id, out IShellItem item);
 
     readonly string home = AppDomain.CurrentDomain.BaseDirectory, data;
     Process engine;
@@ -435,6 +471,24 @@ class MainForm : Form {
         });
     }
 
+    string PickFolder(string title, string start) {
+        var f = (IFileDialog)new FileOpenDialog();
+        try {
+            uint o;
+            f.GetOptions(out o);
+            f.SetOptions(o | 0x20 | 0x40); // folders only, and only real ones
+            f.SetTitle(title);
+            var id = typeof(IShellItem).GUID;
+            IShellItem i;
+            if (Directory.Exists(start) && SHCreateItemFromParsingName(start, IntPtr.Zero, ref id, out i) == 0) f.SetFolder(i);
+            if (f.Show(Handle) != 0) return null;
+            f.GetResult(out i);
+            string p;
+            i.GetDisplayName(0x80058000, out p);
+            return p;
+        } finally { Marshal.FinalReleaseComObject(f); }
+    }
+
     // alert, confirm and "leave this page?" become normal Windows message boxes
     void Dialog(IDialogArgs a) {
         int kind;
@@ -454,6 +508,13 @@ class MainForm : Form {
                             Title = "Import a model"
                         }) if (f.ShowDialog(this) == DialogResult.OK) {
                             a.putResult(f.FileName);
+                            a.Accept();
+                        }
+                    } else if (m.StartsWith("folder:")) {
+                        var w = m.Substring(7).Split('|');
+                        var p = PickFolder(w[0], w.Length > 1 ? w[1] : "");
+                        if (p != null) {
+                            a.putResult(p);
                             a.Accept();
                         }
                     } else if (m.StartsWith("saveas:")) {
