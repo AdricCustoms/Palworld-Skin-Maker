@@ -1,4 +1,4 @@
-PALWORLD SKIN MAKER 2.3.1
+PALWORLD SKIN MAKER 2.3.2
 =========================
 
 Make new looks for any Pal, without Unreal Engine. Double-click "Palworld Skin Maker.exe".

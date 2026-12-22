@@ -3,6 +3,7 @@
 !/.github/
 !/.gitignore
 !/.gitattributes
+!/.prettierrc.json
 !/README.md
 !/build.js
 !/docs/
