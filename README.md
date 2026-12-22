@@ -8,7 +8,7 @@
 
 [![Build](https://github.com/AdricCustoms/Palworld-Skin-Maker/actions/workflows/build.yml/badge.svg)](https://github.com/AdricCustoms/Palworld-Skin-Maker/actions/workflows/build.yml)
 
-[**Download**](https://github.com/AdricCustoms/Palworld-Skin-Maker/releases/latest) · [How to use it](download/How%20to%20use%20Skin%20Maker.txt) · [Is it safe?](#is-it-safe) · [Report a problem](https://github.com/AdricCustoms/Palworld-Skin-Maker/issues)
+[**Download**](https://github.com/AdricCustoms/Palworld-Skin-Maker/releases/latest) · [**Guide**](docs/GUIDE.md) · [Is it safe?](#is-it-safe) · [Report a problem](https://github.com/AdricCustoms/Palworld-Skin-Maker/issues)
 
 <img src="docs/images/ingame.jpg" width="720" alt="A Gobfin with a pirate hat and lightning markings, made with Skin Maker, standing in Palworld">
 
@@ -41,7 +41,7 @@
 1. Download the zip from the [latest release](https://github.com/AdricCustoms/Palworld-Skin-Maker/releases/latest) and unzip it.
 2. Open `Palworld Skin Maker.exe`. Keep both programs in the same folder.
 
-The [how-to](download/How%20to%20use%20Skin%20Maker.txt) covers every tool and what to do if something goes wrong.
+**Next:** the [guide](docs/GUIDE.md) makes a skin step by step, with pictures. It also shows how to [add props with Blender](docs/GUIDE.md#5-add-a-prop-with-blender). The download comes with a [text version](download/How%20to%20use%20Skin%20Maker.txt) that covers every tool.
 
 ## Is it safe?
 
@@ -79,6 +79,7 @@ There are no packages to install. The window is compiled with the C# compiler th
 | [`src/app`](src/app) | the program window (C#) |
 | [`src/assets`](src/assets) | the editor's pages |
 | [`test`](test) | a check that the built engine starts and refuses visitors without the key |
+| [`docs`](docs) | the guide, its pictures and the release notes |
 | [`download`](download) | the texts that go into the download |
 | [`.github/workflows`](.github/workflows) | the steps GitHub follows to build and release |
 
