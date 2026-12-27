@@ -71,6 +71,7 @@ const swap = (a) => {
 const GAME = 'game:Pal-Windows.pak';
 let HOME = { mods: [], changes: [], sources: [] },
   PALS = [],
+  LOOKS = [],
   list = [],
   src = '',
   M = null;
@@ -319,7 +320,8 @@ $('mgrid').onclick = (e) => {
 };
 $('goNew').onclick = guard(async () => {
   say('Loading Pals…');
-  if (!PALS.length) PALS = await api('pals');
+  // read again every time: mods can be added while Skin Maker is open
+  [HOME, PALS, LOOKS] = await Promise.all([api('home'), api('pals'), api('modlooks')]);
   $('pq').value = '';
   showPals();
   show('pals');
@@ -328,7 +330,24 @@ $('goNew').onclick = guard(async () => {
 
 function showPals() {
   const q = plain($('pq').value);
-  $('pgrid').innerHTML =
+  // looks from mods come after the Pals, and only in a search
+  const by = new Map();
+  if (q)
+    LOOKS.forEach((x, i) => {
+      if (!plain(x.from).includes(q) && !plain(x.title + last(x.bp)).includes(q)) return;
+      const own =
+          PALS.find((p) => 'SK_' + p.id === last(x.path)) || PALS.find((p) => p.id === x.pal),
+        url = x.pic ? modPic({ ...x, src: x.pic }) : own?.icon && pic(own.icon),
+        t = tile('m' + i, x.title, url, 'for ' + x.palName);
+      (by.get(x.src) || by.set(x.src, []).get(x.src)).push(t);
+    });
+  const mods = [...by]
+    .map(([k, a]) => {
+      const x = LOOKS.find((l) => l.src === k);
+      return `<h3 class="ghead">${esc(x.from)}<small>${x.kind === 'workshop' ? 'Workshop mod, ' : 'Installed mod, '}${a.length} ${a.length === 1 ? 'look' : 'looks'}</small></h3>${a.join('')}`;
+    })
+    .join('');
+  const pals =
     PALS.map((x, i) =>
       plain(x.name + x.id).includes(q)
         ? tile(
@@ -338,12 +357,27 @@ function showPals() {
             x.mods ? x.mods + (x.mods > 1 ? ' mod looks' : ' mod look') : '',
           )
         : '',
-    ).join('') || '<p class="hint">No Pal matches.</p>';
+    ).join('');
+  // a mod that was found but has nothing to start from: say so
+  const none = HOME.sources.filter(
+    (s) =>
+      q.length > 2 &&
+      /^(workshop|local)$/.test(s.kind) &&
+      plain(s.name).includes(q) &&
+      !LOOKS.some((x) => x.src === s.id),
+  );
+  const note = none.length
+    ? `<p class="hint">${none.map((s) => esc(s.name)).join(', ')}: installed, but with no look a new skin can start from. To edit a model from a mod like this, go back and choose "Change an existing Pal".</p>`
+    : '';
+  $('pgrid').innerHTML = pals + mods + note || '<p class="hint">No Pal or mod matches.</p>';
 }
 $('pq').oninput = showPals;
 $('pgrid').onclick = (e) => {
   const b = e.target.closest('[data-i]');
-  if (b) guard(() => newForm(PALS[b.dataset.i]))();
+  if (!b) return;
+  const k = b.dataset.i,
+    x = k[0] === 'm' ? LOOKS[k.slice(1)] : null;
+  guard(() => newForm(x ? PALS.find((p) => p.id === x.pal) : PALS[k], x))();
 };
 
 // ---------- skin form ----------
@@ -362,12 +396,17 @@ const nice = (n, p) => {
 
 const bare = (n) => plain(n.replace(/_?(MiddleBoss|BOSS|GYM)\d*/i, '').replace(/_Normal$/, ''));
 let idTouched = false;
-async function newForm(p) {
+// x: the look of a mod to start from, else the Pal's normal look
+async function newForm(p, x) {
   say('Loading blueprints…');
   pal = p;
   bps = await api('blueprints', { p: p.id });
   job = { type: 'skin', form: null, saved: false, deck: undefined };
   fillForm({});
+  if (x && bps.list.some((b) => b.path === x.bp)) {
+    $('fBp').value = x.bp;
+    matchBoss();
+  }
   say('');
 }
 

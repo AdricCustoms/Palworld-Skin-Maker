@@ -266,4 +266,51 @@ function looks(st) {
   return c;
 }
 
-module.exports = { bps, looks, paks, models, nameOf, loose, key };
+// what a new skin can start from, one entry for each model of a mod: [{src, from, kind, bp, dir, path, title, pic}]
+function starts(st) {
+  const out = [];
+  for (const s of st.sources()) {
+    if (s.kind !== 'workshop' && s.kind !== 'local') continue;
+    try {
+      const own = new Map(models(st, s.id).map((m) => [m.path.toLowerCase(), m])),
+        seen = new Set(),
+        // the plain version of a look has the shortest name
+        L = bps(st, s.id)
+          .filter((b) => !/boss/i.test(last(b.path)))
+          .sort((a, b) => a.path.length - b.path.length || a.path.localeCompare(b.path));
+      for (const b of L) {
+        let mesh;
+        try {
+          mesh = S.meshOf(st, s.id, b.path);
+        } catch {
+          continue;
+        }
+        const m = own.get(mesh.toLowerCase()),
+          w = nameOf(st, b.path);
+        // a look on the game's own model differs only in its colors, so each of those counts
+        const k = b.dir.toLowerCase() + '|' + (m ? mesh : (w && w.name) || b.path).toLowerCase();
+        if (seen.has(k)) continue;
+        seen.add(k);
+        out.push({
+          src: s.id,
+          from: s.name,
+          kind: s.kind,
+          bp: b.path,
+          dir: b.dir.toLowerCase(),
+          path: mesh,
+          title:
+            (w && w.name) ||
+            (m && m.title) ||
+            last(b.path).replace(/^BP_/, '').replace(/_/g, ' '),
+          pic: m && m.pic ? s.id : null, // the mod that has the picture
+        });
+      }
+    } catch {}
+  }
+  // a mod can use the model of another mod: then that mod's picture fits
+  for (const o of out)
+    if (!o.pic) o.pic = (out.find((q) => q.pic && q.path === o.path) || o).pic;
+  return out.sort((a, b) => a.from.localeCompare(b.from) || a.title.localeCompare(b.title));
+}
+
+module.exports = { starts, bps, looks, paks, models, nameOf, loose, key };

@@ -2,7 +2,7 @@
 const fs = require('fs'),
   path = require('path'),
   cp = require('child_process');
-const VERSION = '2.3.3';
+const VERSION = '2.3.4';
 let sea = null;
 try {
   sea = require('node:sea');

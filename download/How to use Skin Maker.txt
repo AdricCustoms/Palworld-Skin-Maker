@@ -1,4 +1,4 @@
-PALWORLD SKIN MAKER 2.3.3
+PALWORLD SKIN MAKER 2.3.4
 =========================
 
 Make new looks for any Pal, without Unreal Engine. Double-click "Palworld Skin Maker.exe".
@@ -33,8 +33,10 @@ with the names and pictures their makers gave them. The game's own Pals come aft
 Pal or a mod, or use the list beside the search box to see one mod only. Mods from the Workshop,
 the ~mods folder and PalSchema are found. A mod that has no Pal model is not listed.
 
-Under "Create a new skin", a Pal says how many looks your mods have for it. Pick one of them as
-the Blueprint to start from it.
+Under "Create a new skin", search for a mod or for one of its Pals and click a look to start from
+it. You can also pick the Pal and choose the look as the Blueprint in the next step. A mod that only
+swaps the model of a Pal, or adds a Pal of its own, has no look to start from. Its models are under
+"Change an existing Pal".
 
 A skin made from someone else's mod may share files with it, so that mod must stay installed.
 Ask its author before you publish.

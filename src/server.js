@@ -384,6 +384,23 @@ function start({ HOME, game: forced, asset, port, open }) {
             })),
           );
         }
+        // the looks of installed mods, each with the Pal it belongs to
+        if (op === 'modlooks') {
+          const P = new Map();
+          for (const x of K.pals(studio)) {
+            const d = path.posix.dirname(K.gp(x.normal)).toLowerCase(),
+              o = P.get(d);
+            // breeds can share a folder; it is named after the main one
+            if (!o || d.endsWith('/' + x.id.toLowerCase())) P.set(d, x);
+          }
+          return send(
+            res,
+            200,
+            L_.starts(studio).flatMap(({ dir, ...x }) =>
+              P.has(dir) ? [{ ...x, pal: P.get(dir).id, palName: P.get(dir).name }] : [],
+            ),
+          );
+        }
         if (op === 'blueprints')
           return send(res, 200, { ...K.blueprints(studio, p), also: K.family(studio, p) });
         if (op === 'deck') {

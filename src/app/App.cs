@@ -13,8 +13,8 @@ using System.Windows.Forms;
 
 [assembly:AssemblyTitle("Palworld Skin Maker")]
 [assembly:AssemblyProduct("Palworld Skin Maker")]
-[assembly:AssemblyVersion("2.3.3.0")]
-[assembly:AssemblyFileVersion("2.3.3.0")]
+[assembly:AssemblyVersion("2.3.4.0")]
+[assembly:AssemblyFileVersion("2.3.4.0")]
 
 // ---- the few WebView2 COM interfaces used; unused slots only keep the order ----
 [StructLayout(LayoutKind.Sequential)]
